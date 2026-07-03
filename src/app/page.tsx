@@ -1,65 +1,68 @@
-import Image from "next/image";
+import Link from "next/link";
 
-export default function Home() {
+const TILES = [
+  {
+    href: "/calendar",
+    label: "Calendar",
+    icon: "📅",
+    bg: "bg-neutral-900",
+    accent: "bg-orange-500/25",
+    shadow: "shadow-neutral-900/10",
+  },
+  {
+    href: "/nutrition",
+    label: "Nutrition",
+    icon: "🍽️",
+    bg: "bg-teal-600",
+    accent: "bg-white/10",
+    shadow: "shadow-teal-900/10",
+  },
+  {
+    href: "/progress",
+    label: "Progress",
+    icon: "📈",
+    bg: "bg-blue-600",
+    accent: "bg-white/10",
+    shadow: "shadow-blue-900/10",
+  },
+];
+
+export default function LandingPage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-white px-6 py-10">
+      {/* Subtle half-court line — a quiet nod to the game, not a theme */}
+      <svg
+        aria-hidden
+        viewBox="0 0 400 60"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-x-0 top-0 h-16 w-full text-neutral-100"
+      >
+        <line x1="0" y1="1" x2="400" y2="1" stroke="currentColor" strokeWidth="2" />
+        <circle cx="200" cy="1" r="34" fill="none" stroke="currentColor" strokeWidth="2" />
+      </svg>
+
+      <div className="relative z-10 mb-8 flex flex-col items-center text-center [animation:fade-up_0.5s_ease-out_both]">
+        <h1 className="font-[family-name:var(--font-display)] text-4xl font-extrabold uppercase tracking-tight text-neutral-900">
+          calendarito
+        </h1>
+      </div>
+
+      <div className="relative z-10 grid w-full max-w-md grid-cols-3 gap-3">
+        {TILES.map((tile, i) => (
+          <Link
+            key={tile.href}
+            href={tile.href}
+            style={{ animationDelay: `${0.1 + i * 0.1}s` }}
+            className={`relative flex aspect-square flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl ${tile.bg} p-2 text-center shadow-lg ${tile.shadow} transition active:scale-[0.96] [animation:fade-up_0.5s_ease-out_both]`}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            <span className={`pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full ${tile.accent}`} />
+            <span className="text-2xl">{tile.icon}</span>
+            <span className="font-[family-name:var(--font-display)] text-base font-bold uppercase leading-none tracking-tight text-white">
+              {tile.label}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </main>
   );
 }

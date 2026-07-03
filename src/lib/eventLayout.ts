@@ -78,3 +78,13 @@ export function layoutTimedEvents(events: CalendarEvent[]): PositionedEvent[] {
 export function getAllDayEvents(events: CalendarEvent[]): CalendarEvent[] {
   return events.filter((e) => !e.time);
 }
+
+export function groupEventsByDate(events: CalendarEvent[]): Record<string, CalendarEvent[]> {
+  const eventsByDate: Record<string, CalendarEvent[]> = {};
+  for (const event of events) {
+    const list = eventsByDate[event.date] ?? [];
+    list.push(event);
+    eventsByDate[event.date] = list;
+  }
+  return eventsByDate;
+}

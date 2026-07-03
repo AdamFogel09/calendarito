@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { addDays } from "date-fns";
 import {
   GRID_ALLDAY_ROW_MIN_HEIGHT,
   GRID_DAY_HEADER_HEIGHT,
@@ -25,14 +23,13 @@ function formatHourLabel(hour: number): string {
   return `${hour}:00`;
 }
 
-const SWIPE_THRESHOLD_PX = 60;
-
-export function WeekGrid({ days, eventsByDate }: { days: Date[]; eventsByDate: Record<string, CalendarEvent[]> }) {
+// A single week's hour grid. This is a pure "pane" — it owns its own vertical
+// scroll position (scrolled to the current time on mount) but has no opinion
+// on horizontal week-to-week navigation; that's handled by the carousel that
+// mounts three of these side by side (see CalendarShell).
+export function WeekGrid({ days, eventsByDate, now }: { days: Date[]; eventsByDate: Record<string, CalendarEvent[]>; now: Date }) {
   const scrollRef = useRef<HTMLDivElement>(null);
-  const pointerStart = useRef<{ x: number; y: number } | null>(null);
-  const router = useRouter();
   const todayIso = todayISODate();
-  const [now, setNow] = useState(() => new Date());
   const nowTop = ((now.getHours() * 60 + now.getMinutes()) / 60) * GRID_HOUR_HEIGHT;
 
   useEffect(() => {
@@ -45,39 +42,11 @@ export function WeekGrid({ days, eventsByDate }: { days: Date[]; eventsByDate: R
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Keep the current-time line up to date while the page stays open.
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
-  }, []);
-
-  function handlePointerDown(e: React.PointerEvent) {
-    pointerStart.current = { x: e.clientX, y: e.clientY };
-  }
-
-  function handlePointerUp(e: React.PointerEvent) {
-    const start = pointerStart.current;
-    pointerStart.current = null;
-    if (!start) return;
-
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    if (Math.abs(dx) < SWIPE_THRESHOLD_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-
-    const target = dx > 0 ? addDays(days[0], -7) : addDays(days[0], 7);
-    router.push(`/calendar?week=${toISODate(target)}`);
-  }
-
   const gridHeight = (GRID_END_HOUR - GRID_START_HOUR) * GRID_HOUR_HEIGHT;
   const hasAllDay = days.some((d) => getAllDayEvents(eventsByDate[toISODate(d)] ?? []).length > 0);
 
   return (
-    <div
-      ref={scrollRef}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-      className="h-full overflow-y-auto overflow-x-hidden overscroll-contain"
-    >
+    <div ref={scrollRef} className="h-full overflow-y-auto overflow-x-hidden overscroll-contain">
       <div className="relative min-w-full">
         {/* Weekday / date header row */}
         <div

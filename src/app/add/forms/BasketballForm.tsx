@@ -7,35 +7,8 @@ import { DEFAULT_FOCUS_AREAS } from "@/lib/constants";
 import { minutesBetween } from "@/lib/dates";
 import { originHomePath, type AddFlowOrigin } from "@/lib/navigation";
 import type { ExerciseType } from "@/lib/types";
-import { Field, FormLayout, SubmitButton, TextInput } from "../FormLayout";
+import { Field, FormLayout, SelectInput, SubmitButton, TextInput } from "../FormLayout";
 import { CaloriesBurnedField, NotesField, TimeRangeFields } from "../CommonFields";
-
-function Counter({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
-  return (
-    <div className="flex flex-1 flex-col items-center gap-1">
-      <span className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</span>
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => onChange(Math.max(0, value - 1))}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-200 text-lg text-neutral-700 active:scale-95"
-        >
-          −
-        </button>
-        <span className="w-8 text-center font-[family-name:var(--font-display)] text-2xl font-bold text-neutral-900">
-          {value}
-        </span>
-        <button
-          type="button"
-          onClick={() => onChange(value + 1)}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-200 text-lg text-neutral-700 active:scale-95"
-        >
-          +
-        </button>
-      </div>
-    </div>
-  );
-}
 
 export function BasketballForm({
   initialDate,
@@ -53,10 +26,7 @@ export function BasketballForm({
   const [date, setDate] = useState(initialDate);
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
-  const [focusArea, setFocusArea] = useState("");
-  const [intensity, setIntensity] = useState(3);
-  const [attempts, setAttempts] = useState(0);
-  const [makes, setMakes] = useState(0);
+  const [focusArea, setFocusArea] = useState(DEFAULT_FOCUS_AREAS[0]);
   const [notes, setNotes] = useState("");
   const [caloriesBurned, setCaloriesBurned] = useState("");
 
@@ -71,9 +41,6 @@ export function BasketballForm({
           time: startTime || null,
           duration_minutes: minutesBetween(startTime, endTime),
           focus_area: focusArea || null,
-          intensity,
-          shot_attempts: attempts,
-          shot_makes: makes,
           notes: notes || null,
           calories_burned: caloriesBurned ? Number(caloriesBurned) : null,
         });
@@ -93,40 +60,14 @@ export function BasketballForm({
         <TimeRangeFields startTime={startTime} setStartTime={setStartTime} endTime={endTime} setEndTime={setEndTime} />
 
         <Field label="Focus area">
-          <TextInput
-            list="focus-areas"
-            placeholder="Shooting"
-            value={focusArea}
-            onChange={(e) => setFocusArea(e.target.value)}
-          />
-          <datalist id="focus-areas">
+          <SelectInput value={focusArea} onChange={(e) => setFocusArea(e.target.value)}>
             {DEFAULT_FOCUS_AREAS.map((area) => (
-              <option key={area} value={area} />
+              <option key={area} value={area}>
+                {area}
+              </option>
             ))}
-          </datalist>
+          </SelectInput>
         </Field>
-
-        <Field label="Intensity">
-          <div className="flex gap-2">
-            {[1, 2, 3, 4, 5].map((level) => (
-              <button
-                key={level}
-                type="button"
-                onClick={() => setIntensity(level)}
-                className={`flex h-10 flex-1 items-center justify-center rounded-lg font-semibold transition ${
-                  intensity === level ? "bg-orange-500 text-white" : "bg-neutral-200 text-neutral-500"
-                }`}
-              >
-                {level}
-              </button>
-            ))}
-          </div>
-        </Field>
-
-        <div className="flex gap-4 rounded-xl bg-white/60 py-3">
-          <Counter label="Attempts" value={attempts} onChange={setAttempts} />
-          <Counter label="Makes" value={makes} onChange={(v) => setMakes(Math.min(v, attempts))} />
-        </div>
 
         <CaloriesBurnedField
           category="basketball"

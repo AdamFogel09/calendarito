@@ -47,6 +47,18 @@ export function TextArea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
   return <textarea {...props} rows={props.rows ?? 3} className={`${inputClass} resize-none ${props.className ?? ""}`} />;
 }
 
+export function SelectInput(props: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative">
+      <select
+        {...props}
+        className={`${inputClass} appearance-none pr-9 ${props.className ?? ""}`}
+      />
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-neutral-400">▾</span>
+    </div>
+  );
+}
+
 export function SubmitButton({ children, pending }: { children: React.ReactNode; pending: boolean }) {
   return (
     <button

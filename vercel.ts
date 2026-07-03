@@ -1,8 +1,8 @@
 import type { VercelConfig } from "@vercel/config/v1";
 
-// Checks for due personal-event reminders every 15 minutes and sends a Web
-// Push notification for each one. See src/app/api/cron/reminders/route.ts.
+// Reminder checks (every 15 min) run via a GitHub Actions cron instead of
+// Vercel Cron, since Vercel Cron on the Hobby plan is capped at once a day.
+// See .github/workflows/reminders.yml and src/app/api/cron/reminders/route.ts.
 export const config: VercelConfig = {
   framework: "nextjs",
-  crons: [{ path: "/api/cron/reminders", schedule: "*/15 * * * *" }],
 };

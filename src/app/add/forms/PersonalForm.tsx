@@ -62,13 +62,7 @@ export function PersonalForm({ initialDate, origin }: { initialDate: string; ori
         <Field label="Date">
           <TextInput type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
-        <TimeRangeFields
-          startTime={startTime}
-          setStartTime={setStartTime}
-          endTime={endTime}
-          setEndTime={setEndTime}
-          startRequired
-        />
+        <TimeRangeFields startTime={startTime} setStartTime={setStartTime} endTime={endTime} setEndTime={setEndTime} />
 
         <Field label="Reminder">
           <select

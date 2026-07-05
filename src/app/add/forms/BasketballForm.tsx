@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createEvent } from "@/app/actions/events";
-import { DEFAULT_FOCUS_AREAS } from "@/lib/constants";
+import { DEFAULT_FOCUS_AREAS, OTHER_OPTION } from "@/lib/constants";
 import { minutesBetween } from "@/lib/dates";
 import { originHomePath, type AddFlowOrigin } from "@/lib/navigation";
 import type { ExerciseType } from "@/lib/types";
@@ -27,8 +27,12 @@ export function BasketballForm({
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [focusArea, setFocusArea] = useState(DEFAULT_FOCUS_AREAS[0]);
+  const [customFocusArea, setCustomFocusArea] = useState("");
   const [notes, setNotes] = useState("");
   const [caloriesBurned, setCaloriesBurned] = useState("");
+
+  const isOther = focusArea === OTHER_OPTION;
+  const effectiveFocusArea = isOther ? customFocusArea : focusArea;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,7 +44,7 @@ export function BasketballForm({
           date,
           time: startTime || null,
           duration_minutes: minutesBetween(startTime, endTime),
-          focus_area: focusArea || null,
+          focus_area: effectiveFocusArea || null,
           notes: notes || null,
           calories_burned: caloriesBurned ? Number(caloriesBurned) : null,
         });
@@ -66,12 +70,25 @@ export function BasketballForm({
                 {area}
               </option>
             ))}
+            <option value={OTHER_OPTION}>{OTHER_OPTION}</option>
           </SelectInput>
         </Field>
 
+        {isOther && (
+          <Field label="What are you doing?">
+            <TextInput
+              type="text"
+              placeholder="e.g. 3-on-3 tournament"
+              value={customFocusArea}
+              onChange={(e) => setCustomFocusArea(e.target.value)}
+              required
+            />
+          </Field>
+        )}
+
         <CaloriesBurnedField
           category="basketball"
-          label={focusArea}
+          label={effectiveFocusArea}
           durationMinutes={minutesBetween(startTime, endTime)}
           notes={notes}
           calories={caloriesBurned}

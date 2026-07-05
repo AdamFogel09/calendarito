@@ -16,7 +16,6 @@ export function WorkForm({ initialDate, origin }: { initialDate: string; origin:
   const [date, setDate] = useState(initialDate);
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
-  const [clientName, setClientName] = useState("");
   const [task, setTask] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -30,7 +29,6 @@ export function WorkForm({ initialDate, origin }: { initialDate: string; origin:
           date,
           time: startTime || null,
           duration_minutes: minutesBetween(startTime, endTime),
-          client_name: clientName || null,
           task: task || null,
           notes: notes || null,
         });
@@ -48,10 +46,6 @@ export function WorkForm({ initialDate, origin }: { initialDate: string; origin:
           <TextInput type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         <TimeRangeFields startTime={startTime} setStartTime={setStartTime} endTime={endTime} setEndTime={setEndTime} />
-
-        <Field label="Client">
-          <TextInput placeholder="Client name" value={clientName} onChange={(e) => setClientName(e.target.value)} />
-        </Field>
 
         <Field label="Task / project">
           <TextInput placeholder="What are you working on?" value={task} onChange={(e) => setTask(e.target.value)} />

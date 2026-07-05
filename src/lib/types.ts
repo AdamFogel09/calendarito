@@ -1,4 +1,4 @@
-export type Category = "basketball" | "gym" | "study" | "work" | "personal" | "meal" | "task";
+export type Category = "basketball" | "gym" | "other_exercise" | "study" | "work" | "personal" | "meal" | "task";
 
 export type BaseEvent = {
   id: string;

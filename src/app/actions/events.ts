@@ -238,6 +238,7 @@ export async function deleteEvent(id: string): Promise<void> {
 async function deleteCategoryDetails(eventId: string, category: Category) {
   const supabase = getSupabaseServerClient();
   const table = detailTableFor(category);
+  if (!table) return;
   if (table === "gym_sessions") {
     await supabase.from("gym_exercises").delete().eq("event_id", eventId);
   }
@@ -250,6 +251,8 @@ function detailTableFor(category: Category) {
       return "basketball_sessions";
     case "gym":
       return "gym_sessions";
+    case "other_exercise":
+      return null;
     case "study":
       return "study_sessions";
     case "work":
@@ -301,6 +304,9 @@ async function insertCategoryDetails(eventId: string, input: EventInput) {
       }
       break;
     }
+    case "other_exercise":
+      // No detail table — date/time/notes/calories_burned already live on the base event row.
+      break;
     case "study": {
       const { error } = await supabase.from("study_sessions").insert({
         event_id: eventId,

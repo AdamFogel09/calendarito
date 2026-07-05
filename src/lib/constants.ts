@@ -3,11 +3,12 @@ import type { Category } from "./types";
 // All dates/times in this app are entered and displayed as Israel local time.
 export const TIMEZONE = "Asia/Jerusalem";
 
-export const CATEGORIES: Category[] = ["basketball", "gym", "study", "work", "personal", "meal", "task"];
+export const CATEGORIES: Category[] = ["basketball", "gym", "other_exercise", "study", "work", "personal", "meal", "task"];
 
 export const CATEGORY_LABEL: Record<Category, string> = {
   basketball: "Basketball",
   gym: "Gym",
+  other_exercise: "Other",
   study: "Study",
   work: "Work",
   personal: "General",
@@ -18,6 +19,7 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 export const CATEGORY_EMOJI: Record<Category, string> = {
   basketball: "🏀",
   gym: "🏋️",
+  other_exercise: "🔥",
   study: "📚",
   work: "💼",
   personal: "📌",
@@ -49,6 +51,14 @@ export const CATEGORY_COLOR: Record<
     softBg: "bg-red-50",
     softBorder: "border-red-200",
     softText: "text-red-700",
+  },
+  other_exercise: {
+    hex: "#f59e0b",
+    solid: "bg-amber-500",
+    solidText: "text-white",
+    softBg: "bg-amber-50",
+    softBorder: "border-amber-200",
+    softText: "text-amber-700",
   },
   study: {
     hex: "#3b82f6",
@@ -95,18 +105,18 @@ export const CATEGORY_COLOR: Record<
 // Default suggestions for free-editable fields. Shown as <datalist> options, but
 // the user can always type something new — nothing here is enforced.
 export const DEFAULT_FOCUS_AREAS = [
-  "Shooting",
-  "Ballhandling",
-  "Conditioning",
-  "Scrimmage",
-  "Defense",
-  "Footwork",
   "Team Basketball (90 min)",
   "40 min Basketball + 40 min Athletics",
   "Solo Basketball (60 min)",
   "Solo Basketball (90 min)",
 ];
-export const DEFAULT_GYM_SPLITS = ["Upper Body Workout", "Core Workout", "Lower Body Workout", "Full Body", "Push", "Pull"];
+
+// Sentinel value for the "Other" option in a dropdown — when selected, the
+// form shows a free-text box instead and uses that text as the actual value
+// (this sentinel itself is never saved).
+export const OTHER_OPTION = "Other";
+
+export const DEFAULT_GYM_SPLITS = ["Upper", "Lower", "Upper and Core", "Lower and Core"];
 export const DEFAULT_STUDY_SUBJECTS = ["Math", "English", "Hebrew", "Science", "History"];
 
 // Time-grid week view sizing. Day columns are fluid (equal fractions of the

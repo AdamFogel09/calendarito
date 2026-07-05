@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { format } from "date-fns";
-import type { NutritionSummary } from "@/app/actions/nutrition";
+import type { DayNutrition, NutritionSummary } from "@/app/actions/nutrition";
 import { axisTick, GRID_COLOR, tooltipStyle } from "@/app/progress/ChartTheme";
 import { CATEGORY_COLOR } from "@/lib/constants";
 import { formatTimeRange, todayISODate } from "@/lib/dates";
@@ -24,6 +24,24 @@ function GoalBar({ label, actual, goal, unit }: { label: string; actual: number;
       <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
         <div className={`h-full rounded-full ${over ? "bg-amber-500" : "bg-green-600"}`} style={{ width: `${pct}%` }} />
       </div>
+    </div>
+  );
+}
+
+// Standard rule of thumb: ~7700 kcal of net deficit/surplus corresponds to
+// roughly 1 kg of body weight (matches the deficit presets in lib/nutrition.ts,
+// e.g. 550 kcal/day * 7 days / 7700 ≈ 0.5 kg/week).
+const KCAL_PER_KG = 7700;
+
+function DeficitRow({ day }: { day: DayNutrition }) {
+  const deficit = Math.round(day.tdee - day.actualCalories);
+  return (
+    <div className="flex items-center justify-between border-b border-neutral-100 py-2 text-sm last:border-0">
+      <span className="text-neutral-600">{format(new Date(day.date), "MMM d")}</span>
+      <span className={`font-semibold ${deficit >= 0 ? "text-green-700" : "text-amber-700"}`}>
+        {deficit >= 0 ? "-" : "+"}
+        {Math.abs(deficit)} kcal
+      </span>
     </div>
   );
 }
@@ -49,7 +67,11 @@ export function NutritionChart({ data }: { data: NutritionSummary }) {
   const todayISO = todayISODate();
 
   const weightPoints = weightSeries.map((w) => ({ ...w, label: format(new Date(w.date), "MMM d") }));
-  const netPoints = history.map((d) => ({ ...d, label: format(new Date(d.date), "MMM d") }));
+
+  const allDays = [...history, today];
+  const totalDeficit = Math.round(allDays.reduce((sum, d) => sum + (d.tdee - d.actualCalories), 0));
+  const weightChangeKg = Math.abs(totalDeficit / KCAL_PER_KG);
+  const recentDaysFirst = [...allDays].reverse();
 
   return (
     <div className="flex flex-col gap-6">
@@ -91,10 +113,6 @@ export function NutritionChart({ data }: { data: NutritionSummary }) {
           <GoalBar label="Carbs" actual={today.actualCarbs} goal={today.carbsGoal} unit="g" />
           <GoalBar label="Fat" actual={today.actualFat} goal={today.fatGoal} unit="g" />
         </div>
-        <p className="mt-3 text-xs text-green-700">
-          TDEE today: {today.tdee} kcal (includes any basketball/gym logged today) · deficit so far:{" "}
-          {Math.round(today.tdee - today.actualCalories)} kcal · weight used: {today.weightKg} kg
-        </p>
       </div>
 
       {(todayWorkouts.length > 0 || todayMeals.length > 0) && (
@@ -138,22 +156,22 @@ export function NutritionChart({ data }: { data: NutritionSummary }) {
         </div>
       )}
 
+      <div className="rounded-2xl border border-neutral-200 bg-white p-4">
+        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">Total so far ({allDays.length} days)</p>
+        <p className="mt-1 text-lg font-semibold text-neutral-900">
+          {totalDeficit >= 0 ? "Deficit" : "Surplus"}: {Math.abs(totalDeficit).toLocaleString()} kcal
+        </p>
+        <p className="text-sm text-neutral-500">
+          ≈ {weightChangeKg.toFixed(2)} kg {totalDeficit >= 0 ? "lost" : "gained"} at {KCAL_PER_KG} kcal/kg
+        </p>
+      </div>
+
       <div>
-        <p className="mb-2 text-xs text-neutral-500">Calories eaten vs. TDEE (negative = deficit)</p>
-        <div className="h-48 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={netPoints} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-              <CartesianGrid stroke={GRID_COLOR} vertical={false} />
-              <XAxis dataKey="label" tick={axisTick} axisLine={{ stroke: GRID_COLOR }} tickLine={false} />
-              <YAxis tick={axisTick} axisLine={false} tickLine={false} width={40} />
-              <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: "#171717" }} />
-              <Bar dataKey="netVsTDEE" radius={[4, 4, 4, 4]} maxBarSize={16}>
-                {netPoints.map((point) => (
-                  <Cell key={point.date} fill={point.netVsTDEE <= 0 ? "#16a34a" : "#f59e0b"} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+        <p className="mb-2 text-xs text-neutral-500">Deficit by day (calories eaten below your target)</p>
+        <div className="rounded-2xl border border-neutral-200 bg-white px-3">
+          {recentDaysFirst.map((day) => (
+            <DeficitRow key={day.date} day={day} />
+          ))}
         </div>
       </div>
     </div>

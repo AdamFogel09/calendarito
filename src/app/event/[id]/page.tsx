@@ -83,7 +83,9 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
           </>
         )}
 
-        {(event.category === "basketball" || event.category === "gym") && (
+        {event.category === "other_exercise" && <Row label="What you did" value={event.notes} />}
+
+        {(event.category === "basketball" || event.category === "gym" || event.category === "other_exercise") && (
           <Row label="Calories burned" value={event.calories_burned ? `${event.calories_burned} kcal` : null} />
         )}
 
@@ -124,7 +126,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
 
         {event.category === "task" && <Row label="Task" value={event.task?.title} />}
 
-        <Row label="Notes" value={event.notes} />
+        {event.category !== "other_exercise" && <Row label="Notes" value={event.notes} />}
       </div>
 
       {event.category === "task" && event.task && (

@@ -15,18 +15,16 @@ export function TimeRangeFields({
   setStartTime,
   endTime,
   setEndTime,
-  startRequired,
 }: {
   startTime: string;
   setStartTime: (v: string) => void;
   endTime: string;
   setEndTime: (v: string) => void;
-  startRequired?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <Field label={startRequired ? "Start" : "Start (optional)"}>
-        <TextInput type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} required={startRequired} />
+    <div className="grid min-w-0 grid-cols-2 gap-3">
+      <Field label="Start">
+        <TextInput type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} required />
       </Field>
       <Field label="End">
         <TextInput type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} />

@@ -17,6 +17,8 @@ export function summaryFor(event: CalendarEvent): string {
       );
       return parts.join(" · ") || "Gym";
     }
+    case "other_exercise":
+      return event.notes || "Other";
     case "study":
       return event.study?.subject || "Study";
     case "work": {

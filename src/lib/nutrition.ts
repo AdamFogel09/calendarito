@@ -6,7 +6,7 @@ export function calculateBMR(profile: Pick<UserProfile, "sex" | "age" | "height_
   return profile.sex === "male" ? base + 5 : base - 161;
 }
 
-// Calories burned from that day's logged basketball/gym sessions. Each event
+// Calories burned from that day's logged basketball/gym/other-exercise sessions. Each event
 // carries its own `calories_burned` — set from a known exercise type, an AI
 // estimate, or typed by hand at logging time — so this is just a sum, not a
 // formula. This is added on top of the baseline TDEE (BMR x a light
@@ -15,7 +15,7 @@ export function calculateBMR(profile: Pick<UserProfile, "sex" | "age" | "height_
 export function sumWorkoutCalories(dayEvents: CalendarEvent[]): number {
   let total = 0;
   for (const event of dayEvents) {
-    if (event.category === "basketball" || event.category === "gym") {
+    if (event.category === "basketball" || event.category === "gym" || event.category === "other_exercise") {
       total += event.calories_burned ?? 0;
     }
   }

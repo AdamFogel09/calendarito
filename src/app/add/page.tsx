@@ -7,6 +7,7 @@ import type { Category } from "@/lib/types";
 import { CategoryPicker } from "./CategoryPicker";
 import { BasketballForm } from "./forms/BasketballForm";
 import { GymForm } from "./forms/GymForm";
+import { OtherExerciseForm } from "./forms/OtherExerciseForm";
 import { StudyForm } from "./forms/StudyForm";
 import { WorkForm } from "./forms/WorkForm";
 import { PersonalForm } from "./forms/PersonalForm";
@@ -39,6 +40,8 @@ export default async function AddEventPage({
       const exerciseTypes = await getExerciseTypes();
       return <GymForm initialDate={initialDate} exerciseTypes={exerciseTypes} origin={origin} />;
     }
+    case "other_exercise":
+      return <OtherExerciseForm initialDate={initialDate} origin={origin} />;
     case "study":
       return <StudyForm initialDate={initialDate} origin={origin} />;
     case "work":

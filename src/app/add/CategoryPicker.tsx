@@ -3,7 +3,7 @@ import { CATEGORIES, CATEGORY_COLOR, CATEGORY_EMOJI, CATEGORY_LABEL } from "@/li
 import { originHomePath, type AddFlowOrigin } from "@/lib/navigation";
 import type { Category } from "@/lib/types";
 
-const EXERCISE_CATEGORIES: Category[] = ["basketball", "gym"];
+const EXERCISE_CATEGORIES: Category[] = ["basketball", "gym", "other_exercise"];
 // Meals are added from the Nutrition page's own "+ Add meal" button, so they're
 // left out of the general calendar picker to avoid a redundant/confusing entry
 // point — "meal" stays a valid Category everywhere else (that direct link still

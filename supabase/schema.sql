@@ -6,7 +6,7 @@ create extension if not exists "pgcrypto";
 -- Base table: every event on the calendar has a row here, regardless of category.
 create table if not exists events (
   id uuid primary key default gen_random_uuid(),
-  category text not null check (category in ('basketball', 'gym', 'study', 'work', 'personal', 'meal', 'task')),
+  category text not null check (category in ('basketball', 'gym', 'other_exercise', 'study', 'work', 'personal', 'meal', 'task')),
   date date not null,
   time time,
   duration_minutes int,

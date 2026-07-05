@@ -22,14 +22,14 @@ export function FormLayout({
           {CATEGORY_LABEL[category]}
         </h1>
       </div>
-      <div className={`rounded-2xl border ${color.softBorder} ${color.softBg} p-4`}>{children}</div>
+      <div className={`overflow-hidden rounded-2xl border ${color.softBorder} ${color.softBg} p-4`}>{children}</div>
     </main>
   );
 }
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block">
+    <label className="block min-w-0">
       <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</span>
       {children}
     </label>
@@ -37,7 +37,7 @@ export function Field({ label, children }: { label: string; children: React.Reac
 }
 
 const inputClass =
-  "w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 placeholder-neutral-400 outline-none focus:border-neutral-500";
+  "block w-full min-w-0 max-w-full box-border rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 placeholder-neutral-400 outline-none focus:border-neutral-500";
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClass} ${props.className ?? ""}`} />;

@@ -58,7 +58,7 @@ export async function getNutritionSummary(daysBack = 30): Promise<NutritionSumma
   const mealsByDate = new Map(mealTotals.map((m) => [m.date, m]));
   const eventsByDate = new Map<string, CalendarEvent[]>();
   for (const event of events) {
-    if (event.category !== "basketball" && event.category !== "gym") continue;
+    if (event.category !== "basketball" && event.category !== "gym" && event.category !== "other_exercise") continue;
     const list = eventsByDate.get(event.date) ?? [];
     list.push(event);
     eventsByDate.set(event.date, list);

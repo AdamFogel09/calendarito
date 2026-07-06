@@ -27,6 +27,19 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* iOS Safari can render native date/time/select controls wider than their
+   CSS box (worse with larger Dynamic Type accessibility settings), spilling
+   past rounded cards despite width: 100%. Force them to actually respect
+   their box; any remaining overflow is clipped by the ancestor's
+   overflow: hidden (see FormLayout.tsx) instead of escaping it. */
+input[type="date"],
+input[type="time"],
+select {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 @keyframes fade-up {
   from {
     opacity: 0;

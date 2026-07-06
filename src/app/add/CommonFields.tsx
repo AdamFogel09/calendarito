@@ -2,8 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { getExerciseCalorieEstimate } from "@/app/actions/exercise";
-import { findExerciseType } from "@/lib/exerciseTypes";
-import type { ExerciseCategory, ExerciseType } from "@/lib/types";
+import type { ExerciseCategory } from "@/lib/types";
 import { Field, TextArea, TextInput } from "./FormLayout";
 
 // A start/end time range (e.g. 12:00-14:00) instead of a start time + a
@@ -41,48 +40,52 @@ export function NotesField({ notes, setNotes }: { notes: string; setNotes: (v: s
   );
 }
 
-// Calories burned for a basketball/gym session. Auto-fills from a matching
-// exercise type (set up in Settings) when the focus area/split changes; a
-// manual edit always wins, and "AI estimate" is there for anything without a
-// saved flat value yet.
+// Calories burned for a basketball/gym session. Auto-fills from a caller-
+// resolved value (e.g. a matching exercise type set up in Settings) when the
+// focus area/split changes; a manual edit always wins, and "AI estimate" is
+// there for anything without a saved flat value yet.
 export function CaloriesBurnedField({
   category,
   label,
+  autoFillCalories,
   durationMinutes,
   notes,
   calories,
   setCalories,
-  exerciseTypes,
 }: {
   category: ExerciseCategory;
   label: string;
+  autoFillCalories: number | null;
   durationMinutes: number | null;
   notes: string;
   calories: string;
   setCalories: (v: string) => void;
-  exerciseTypes: ExerciseType[];
 }) {
   const [autoFilled, setAutoFilled] = useState(false);
   const [estimating, setEstimating] = useState(false);
   const [, startTransition] = useTransition();
 
-  // Auto-fill from a matching exercise type when the label changes. This has
-  // to be an effect (not computed during render) because it updates state
-  // owned by the parent form — a component may only update its own state
-  // during render, never another component's.
+  // Auto-fill from the resolved value when the label changes. This has to be
+  // an effect (not computed during render) because it updates state owned by
+  // the parent form — a component may only update its own state during
+  // render, never another component's.
   useEffect(() => {
-    const match = findExerciseType(exerciseTypes, category, label);
-    if (match?.calories != null && (calories === "" || autoFilled)) {
-      // Intentional: syncing a suggested value into the parent form's field
-      // (not deriving local state), so this must run as an effect.
-      setCalories(String(match.calories));
+    // Intentional: syncing a suggested value into the parent form's field
+    // (not deriving local state), so this must run as an effect.
+    if (autoFillCalories != null && (calories === "" || autoFilled)) {
+      setCalories(String(autoFillCalories));
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setAutoFilled(true);
+    } else if (autoFillCalories == null && autoFilled) {
+      // The new label has no resolvable value — clear the stale auto-fill
+      // rather than leaving behind a number that no longer means anything.
+      setCalories("");
+      setAutoFilled(false);
     }
     // Only react to the label actually changing — not to every calories/
     // autoFilled change, or a manual edit would get immediately overwritten.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, label, exerciseTypes]);
+  }, [label, autoFillCalories]);
 
   function handleEstimate() {
     setEstimating(true);

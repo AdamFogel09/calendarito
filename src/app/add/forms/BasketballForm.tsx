@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createEvent } from "@/app/actions/events";
 import { DEFAULT_FOCUS_AREAS, OTHER_OPTION } from "@/lib/constants";
 import { minutesBetween } from "@/lib/dates";
+import { findExerciseType } from "@/lib/exerciseTypes";
 import { originHomePath, type AddFlowOrigin } from "@/lib/navigation";
 import type { ExerciseType } from "@/lib/types";
 import { Field, FormLayout, SelectInput, SubmitButton, TextInput } from "../FormLayout";
@@ -33,6 +34,7 @@ export function BasketballForm({
 
   const isOther = focusArea === OTHER_OPTION;
   const effectiveFocusArea = isOther ? customFocusArea : focusArea;
+  const autoFillCalories = findExerciseType(exerciseTypes, "basketball", effectiveFocusArea)?.calories ?? null;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -89,11 +91,11 @@ export function BasketballForm({
         <CaloriesBurnedField
           category="basketball"
           label={effectiveFocusArea}
+          autoFillCalories={autoFillCalories}
           durationMinutes={minutesBetween(startTime, endTime)}
           notes={notes}
           calories={caloriesBurned}
           setCalories={setCaloriesBurned}
-          exerciseTypes={exerciseTypes}
         />
 
         <NotesField notes={notes} setNotes={setNotes} />

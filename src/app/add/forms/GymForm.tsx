@@ -3,12 +3,24 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createEvent } from "@/app/actions/events";
-import { DEFAULT_GYM_SPLITS, OTHER_OPTION } from "@/lib/constants";
+import { DEFAULT_GYM_SPLITS, GYM_SPLIT_CALORIE_COMPONENTS, OTHER_OPTION } from "@/lib/constants";
 import { minutesBetween } from "@/lib/dates";
+import { findExerciseType } from "@/lib/exerciseTypes";
 import { originHomePath, type AddFlowOrigin } from "@/lib/navigation";
 import type { ExerciseType } from "@/lib/types";
 import { Field, FormLayout, SelectInput, SubmitButton, TextInput } from "../FormLayout";
 import { CaloriesBurnedField, NotesField, TimeRangeFields } from "../CommonFields";
+
+// Sums the exercise-type calorie values that make up a split (e.g. "Upper
+// and Core" = Upper Body + Core), so calories auto-fill from the flat values
+// set in Settings. Returns null if none of the components has a value yet.
+function resolveGymAutoFillCalories(split: string, exerciseTypes: ExerciseType[]): number | null {
+  const components = GYM_SPLIT_CALORIE_COMPONENTS[split] ?? [];
+  const values = components
+    .map((label) => findExerciseType(exerciseTypes, "gym", label)?.calories)
+    .filter((v): v is number => v != null);
+  return values.length > 0 ? values.reduce((a, b) => a + b, 0) : null;
+}
 
 export function GymForm({
   initialDate,
@@ -33,6 +45,7 @@ export function GymForm({
 
   const isOther = split === OTHER_OPTION;
   const effectiveSplit = isOther ? customSplit : split;
+  const autoFillCalories = isOther ? null : resolveGymAutoFillCalories(split, exerciseTypes);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -89,11 +102,11 @@ export function GymForm({
         <CaloriesBurnedField
           category="gym"
           label={effectiveSplit}
+          autoFillCalories={autoFillCalories}
           durationMinutes={minutesBetween(startTime, endTime)}
           notes={notes}
           calories={caloriesBurned}
           setCalories={setCaloriesBurned}
-          exerciseTypes={exerciseTypes}
         />
 
         <NotesField notes={notes} setNotes={setNotes} />

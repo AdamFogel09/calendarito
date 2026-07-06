@@ -117,6 +117,17 @@ export const DEFAULT_FOCUS_AREAS = [
 export const OTHER_OPTION = "Other";
 
 export const DEFAULT_GYM_SPLITS = ["Upper", "Lower", "Upper and Core", "Lower and Core"];
+
+// Maps each gym split to the exercise-type label(s) (set with real calorie
+// values in Settings — see migration 005) whose calories should be summed for
+// the auto-filled estimate — "Upper and Core" is the Upper Body Workout
+// number plus the Core Workout number.
+export const GYM_SPLIT_CALORIE_COMPONENTS: Record<string, string[]> = {
+  Upper: ["Upper Body Workout"],
+  Lower: ["Lower Body Workout"],
+  "Upper and Core": ["Upper Body Workout", "Core Workout"],
+  "Lower and Core": ["Lower Body Workout", "Core Workout"],
+};
 export const DEFAULT_STUDY_SUBJECTS = ["Math", "English", "Hebrew", "Science", "History"];
 
 // Time-grid week view sizing. Day columns are fluid (equal fractions of the

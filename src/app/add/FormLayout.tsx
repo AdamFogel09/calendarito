@@ -29,7 +29,7 @@ export function FormLayout({
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block min-w-0">
+    <label className="block min-w-0 overflow-hidden">
       <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</span>
       {children}
     </label>
